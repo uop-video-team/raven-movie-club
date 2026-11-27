@@ -297,7 +297,7 @@
       <div class="how">
         <div><div class="n">I.</div><h3>Suggest</h3><p>Search for a film and add it to the pot. You can suggest as many as you like.</p></div>
         <div><div class="n">II.</div><h3>Fair picks</h3><p>Films are picked in rounds. Everyone with a film in the pot gets one pick per round, in random order. Suggesting more films doesn't give you more turns.</p></div>
-        <div><div class="n">III.</div><h3>Content check</h3><p>Every film is checked against content notes our members have asked us to avoid. If a film is flagged, it stays out of the pot.</p></div>
+        <div><div class="n">III.</div><h3>Content check</h3><p>Every film is checked against content notes our members have asked us to avoid. If something might be an issue, an organiser takes a look before it goes in the pot.</p></div>
         <div><div class="n">IV.</div><h3>Watch, then talk</h3><p>Watch the film in your own time, wherever you like. Then we meet every other Friday lunchtime to discuss it.</p></div>
       </div>
     </div>
@@ -374,6 +374,7 @@
     renderBrand(c.name);
     renderHero();
     renderMembers();
+    if (Array.isArray(state.services) && state.services.length) renderServices(state.services);
     renderPot();
     renderPast();
   }
@@ -525,10 +526,15 @@
   }
 
   /* where to watch */
-  const SERVICES = ['Netflix', 'Disney+', 'Kanopy', 'ITVx', 'YouTube', 'Archive.org'];
+  // The list comes from Code.gs (SERVICES) so it only needs changing there. This is just a fallback.
+  const SERVICES = ['Netflix', 'Disney+', 'Kanopy', 'ITVx', 'Channel 4 (4oD)', 'Tubi', 'YouTube', 'Archive.org'];
   const LINK_RULES = { 'YouTube': /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i, 'Archive.org': /^https:\/\/(www\.)?archive\.org\//i };
   const safeLink = u => /^https:\/\//i.test(String(u || ''));
-  $('service').innerHTML += SERVICES.map(x => `<option>${esc(x)}</option>`).join('');
+  function renderServices(list) {
+    const sel = $('service'), keep = sel.value;
+    sel.innerHTML = '<option value="">Choose a service</option>' + list.map(x => `<option${x === keep ? ' selected' : ''}>${esc(x)}</option>`).join('');
+  }
+  renderServices(SERVICES);
   $('service').addEventListener('change', () => {
     const svc = $('service').value, needsLink = !!LINK_RULES[svc];
     $('linkField').hidden = !needsLink;
